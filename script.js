@@ -62,8 +62,6 @@
   const sync = {
     current: 0,
     total: 0,
-    cycles: 0,
-    maxCycles: 3,
     stopped: false,
     timer: null,
     instances: []
@@ -83,7 +81,7 @@
       const dot = document.createElement('button');
       dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
       dot.setAttribute('aria-label', `Foto ${i + 1}`);
-      dot.addEventListener('click', () => syncGoTo(i));
+      dot.addEventListener('click', () => syncGoTo(i, true));
       dotsContainer.appendChild(dot);
     }
 
@@ -119,10 +117,10 @@
 
       const threshold = carousel.offsetWidth * 0.2;
 
-      if (deltaX < -threshold && sync.current < sync.total - 1) {
-        syncGoTo(sync.current + 1);
-      } else if (deltaX > threshold && sync.current > 0) {
-        syncGoTo(sync.current - 1);
+      if (deltaX < -threshold) {
+        syncGoTo((sync.current + 1) % sync.total, true);
+      } else if (deltaX > threshold) {
+        syncGoTo((sync.current - 1 + sync.total) % sync.total, true);
       } else {
         syncGoTo(sync.current);
       }
@@ -130,7 +128,12 @@
   });
 
   // Ir a una slide en todos los carruseles de Nosotros
-  function syncGoTo(index) {
+  function syncGoTo(index, manual = false) {
+    if (manual) {
+      sync.stopped = true;
+      clearInterval(sync.timer);
+    }
+
     if (index < 0) index = 0;
     if (index >= sync.total) index = sync.total - 1;
     sync.current = index;
@@ -142,25 +145,10 @@
     });
   }
 
-  // Avance automático sincronizado con conteo de ciclos
+  // Avance automático sincronizado e infinito
   function syncNext() {
     if (sync.stopped) return;
-    const nextIndex = sync.current + 1;
-
-    if (nextIndex >= sync.total) {
-      sync.cycles++;
-
-      if (sync.cycles >= sync.maxCycles) {
-        syncGoTo(sync.total - 1);
-        clearInterval(sync.timer);
-        sync.stopped = true;
-        return;
-      }
-
-      syncGoTo(0);
-    } else {
-      syncGoTo(nextIndex);
-    }
+    syncGoTo((sync.current + 1) % sync.total);
   }
 
   if (sync.instances.length > 0 && sync.total > 1) {
@@ -281,7 +269,7 @@
      ───────────────────────────────────── */
 
   const ENDPOINTS = {
-    rsvp: 'https://script.google.com/macros/s/AKfycbyBpfX6dNPBZruiehLpmcK5vaLTV6KKdqR2VDyjEh-k-GmXUfV0QJc2_RR9x5IgrP_s/exec',
+    rsvp: 'AKfycbw3HWx3zSDaCfqLz3_InGiT6Ar8PsRPB28JgwznGACiLR9kcx6taMBe2azImAWU1w98',
   };
 
   /**
