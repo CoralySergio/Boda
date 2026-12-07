@@ -21,9 +21,9 @@ Todo lo que necesitas para tener la invitación online **sin pagar nada**.
 2. Crea una hoja nueva: **"Boda Coral & Sergio"**.
 3. En la **fila 1**, escribe estos encabezados (uno por columna):
 
-   | A | B | C | D | E | F | G |
-   |---|---|---|---|---|---|---|
-   | Timestamp | Nombre | Asiste | Acompañantes | Alergias | Info Extra | Canciones |
+   | A | B | C | D | E | F | G | H |
+   |---|---|---|---|---|---|---|---|
+   | Timestamp | Nombre | Asiste | Acompañantes | Alergias | Info Extra | Canciones | ID de envío |
 
 ### 1.2 Crear el script que recibe los datos
 
@@ -46,19 +46,16 @@ Todo lo que necesitas para tener la invitación online **sin pagar nada**.
 6. Te dará una **URL** larga tipo:  
    `https://script.google.com/macros/s/XXXXXXX/exec`
 7. **Copia esa URL**.
+8. Si ya tenías una implementación, actualízala desde **Implementar → Gestionar implementaciones → Editar**, selecciona una versión nueva y vuelve a implementar.
 
 ### 1.4 Pegar la URL en el código
 
 1. Abre `script.js` en tu editor.
-2. Busca esta línea:
-   ```
-   rsvp: 'YOUR_RSVP_SCRIPT_URL',
-   ```
-3. Reemplaza `YOUR_RSVP_SCRIPT_URL` por la URL que copiaste. Ejemplo:
+2. En `ENDPOINTS.rsvp`, reemplaza el valor por la URL completa que copiaste. Ejemplo:
    ```
    rsvp: 'https://script.google.com/macros/s/XXXXXXXX/exec',
    ```
-4. Guarda el archivo.
+3. Guarda el archivo.
 
 **¡Listo!** Ahora cada vez que un invitado rellene el formulario y pulse "Enviar todo", los datos aparecerán como una fila nueva en tu hoja de Google Sheets.
 
