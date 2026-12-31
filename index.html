@@ -357,8 +357,8 @@
 
       <form id="rsvpForm" class="elegant-form" novalidate>
         <div class="form-group">
-          <label for="rsvp-name">Nombre completo de todos los asistentes</label>
-          <input type="text" id="rsvp-name" name="nombre" placeholder="Tu nombre y apellidos" required>
+          <label for="rsvp-name">Tu nombre</label>
+          <input type="text" id="rsvp-name" name="nombre" placeholder="Tu nombre y apellidos" maxlength="100" required>
         </div>
 
         <div class="form-group">
@@ -375,47 +375,29 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="rsvp-guests">Número de acompañantes</label>
-          <select id="rsvp-guests" name="acompanantes">
-            <option value="0">Voy solo/a</option>
-            <option value="1">+1 acompañante</option>
-            <option value="2">+2 acompañantes</option>
-            <option value="3">+3 acompañantes</option>
-            <option value="4">+4 acompañantes</option>
-            <option value="5">+5 acompañantes o más (especificar)</option>
-          </select>
-        </div>
-
-        <div class="form-group guest-custom-group" id="guest-custom-group" style="display: none;">
-          <label for="rsvp-guests-custom">Especifica cuántos sois en total</label>
-          <input type="number" id="rsvp-guests-custom" name="acompanantes_custom" min="6" value="6" placeholder="6">
-        </div>
-
-        <div class="form-group">
-          <label>Menús para todos los asistentes</label>
-          <p class="menu-helper">Indica cuántos comensales elegirán carne y cuántos pescado. Puedes mezclarlo como prefieras.</p>
-          <div class="menu-grid">
-            <div class="menu-field">
-              <label>Menús de carne</label>
-              <div class="menu-stepper" data-menu-type="meat">
-                <button type="button" class="menu-stepper-btn" data-action="decrease" aria-label="Restar menú de carne">−</button>
-                <span class="menu-stepper-value" id="meat-count">0</span>
-                <button type="button" class="menu-stepper-btn" data-action="increase" aria-label="Sumar menú de carne">+</button>
-              </div>
-              <input type="hidden" id="menu-carne-input" name="menu_carne" value="0">
-            </div>
-            <div class="menu-field">
-              <label>Menús de pescado</label>
-              <div class="menu-stepper" data-menu-type="fish">
-                <button type="button" class="menu-stepper-btn" data-action="decrease" aria-label="Restar menú de pescado">−</button>
-                <span class="menu-stepper-value" id="fish-count">0</span>
-                <button type="button" class="menu-stepper-btn" data-action="increase" aria-label="Sumar menú de pescado">+</button>
-              </div>
-              <input type="hidden" id="menu-pescado-input" name="menu_pescado" value="0">
-            </div>
+        <div id="attendance-details" class="attendance-details" hidden>
+          <div class="form-group">
+            <label for="rsvp-guests">Número de acompañantes</label>
+            <select id="rsvp-guests" name="acompanantes">
+              <option value="0">Voy solo/a</option>
+              <option value="1">+1 acompañante</option>
+              <option value="2">+2 acompañantes</option>
+              <option value="3">+3 acompañantes</option>
+              <option value="4">+4 acompañantes</option>
+              <option value="5">+5 acompañantes o más (especificar)</option>
+            </select>
           </div>
-          <div class="menu-total" id="menuTotal">Total de comensales: 1 · Carnes: 0 · Pescados: 0</div>
+
+          <div class="form-group guest-custom-group" id="guest-custom-group" style="display: none;">
+            <label for="rsvp-guests-custom">Número total de asistentes</label>
+            <input type="number" id="rsvp-guests-custom" name="acompanantes_custom" min="6" value="6" placeholder="6">
+          </div>
+
+          <div class="form-group">
+            <label>Menú de cada invitado</label>
+            <div class="attendee-list" id="attendee-list"></div>
+            <div class="menu-total" id="menuTotal" aria-live="polite"></div>
+          </div>
         </div>
 
         <div class="form-group">

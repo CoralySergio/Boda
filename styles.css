@@ -790,6 +790,16 @@ a {
   display: flex;
 }
 
+.attendance-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.attendance-details[hidden] {
+  display: none;
+}
+
 .menu-helper {
   margin: 0;
   font-family: var(--font-heading);
@@ -799,75 +809,37 @@ a {
   line-height: 1.5;
 }
 
-.menu-grid {
+.attendee-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.8rem;
 }
 
-.menu-field {
+.attendee-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid rgba(201,169,110,0.2);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.18);
+}
+
+.attendee-field {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
-.menu-field label {
+.attendee-field label {
   font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--charcoal);
 }
 
-.menu-stepper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7rem;
-  background: rgba(255,255,255,0.18);
-  border: 1px solid rgba(201,169,110,0.22);
-  border-radius: 0.9rem;
-  padding: 0.4rem 0.7rem;
-  max-width: 190px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
-}
-
-.menu-stepper-btn {
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgba(201,169,110,0.2);
-  background: rgba(255,255,255,0.35);
-  color: var(--charcoal);
-  border-radius: 0.75rem;
-  font-size: 1.35rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: all var(--transition);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.menu-stepper-btn:hover:not(:disabled) {
-  background: rgba(212,165,165,0.08);
-  border-color: var(--dusty-rose-light);
-}
-
-.menu-stepper-btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.menu-stepper-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.menu-stepper-value {
-  min-width: 2rem;
-  text-align: center;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--charcoal);
+.attendee-field input[readonly] {
+  background: rgba(255,255,255,0.65);
+  cursor: default;
 }
 
 .menu-total {
@@ -876,6 +848,12 @@ a {
   font-size: 0.78rem;
   color: var(--warm-gray);
   letter-spacing: 0.02em;
+}
+
+@media (max-width: 520px) {
+  .attendee-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .optional {

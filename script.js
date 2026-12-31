@@ -358,25 +358,15 @@ async function submitToSheet(endpoint, payload) {
   const rsvpForm = document.getElementById('rsvpForm');
   const rsvpStatus = document.getElementById('rsvpStatus');
   const songsTextarea = document.getElementById('song-list');
+  const contactNameInput = document.getElementById('rsvp-name');
   const guestsSelect = document.getElementById('rsvp-guests');
   const guestsCustomField = document.getElementById('rsvp-guests-custom');
   const guestCustomGroup = document.getElementById('guest-custom-group');
-  const meatCount = document.getElementById('meat-count');
-  const fishCount = document.getElementById('fish-count');
-  const meatInput = document.getElementById('menu-carne-input');
-  const fishInput = document.getElementById('menu-pescado-input');
+  const attendanceDetails = document.getElementById('attendance-details');
+  const attendeeList = document.getElementById('attendee-list');
   const menuTotal = document.getElementById('menuTotal');
 
-  const menuState = {
-    meat: 0,
-    fish: 0,
-  };
-
-  // Total real de asistentes, sin límite máximo de 6
   function getTotalGuests() {
-    if (!guestsSelect) return 1;
-
-    // value="5" = +5 acompañantes o más
     if (guestsSelect.value === '5') {
       const customValue = Number(guestsCustomField?.value);
 
@@ -388,7 +378,6 @@ async function submitToSheet(endpoint, payload) {
     return Number(guestsSelect.value || 0) + 1;
   }
 
-  // Mostrar campo de cantidad personalizada
   function updateGuestCustomVisibility() {
     if (!guestCustomGroup || !guestsSelect) return;
 
@@ -402,98 +391,138 @@ async function submitToSheet(endpoint, payload) {
     }
   }
 
-  // Controlar botones + y -
-  function updateMenuButtonsState() {
-    const totalGuests = getTotalGuests();
-    const totalSelected = menuState.meat + menuState.fish;
+  function createAttendeeRow(index, attendee) {
+    const row = document.createElement('div');
+    row.className = 'attendee-row';
 
-    document.querySelectorAll('.menu-stepper-btn').forEach((button) => {
-      const parentType = button.closest('.menu-stepper')?.dataset.menuType;
-      if (!parentType) return;
+    const nameField = document.createElement('div');
+    nameField.className = 'attendee-field';
 
-      const isIncrease = button.dataset.action === 'increase';
+    const isContact = index === 1;
+    const nameLabel = document.createElement('label');
+    nameLabel.htmlFor = `attendee-name-${index}`;
+    nameLabel.textContent = isContact
+      ? 'Invitado 1 (quien responde)'
+      : `Invitado ${index}`;
 
-      if (isIncrease) {
-        button.disabled = totalSelected >= totalGuests;
-      } else {
-        button.disabled = menuState[parentType] <= 0;
-      }
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.id = nameLabel.htmlFor;
+    nameInput.name = `invitado_nombre_${index}`;
+    nameInput.placeholder = 'Nombre y apellidos';
+    nameInput.maxLength = 100;
+    nameInput.required = true;
+    nameInput.value = isContact
+      ? contactNameInput.value.trim()
+      : attendee.nombre || '';
+    nameInput.readOnly = isContact;
+
+    nameField.append(nameLabel, nameInput);
+
+    const menuField = document.createElement('div');
+    menuField.className = 'attendee-field';
+
+    const menuLabel = document.createElement('label');
+    menuLabel.htmlFor = `attendee-menu-${index}`;
+    menuLabel.textContent = 'Menú';
+
+    const menuSelect = document.createElement('select');
+    menuSelect.id = menuLabel.htmlFor;
+    menuSelect.name = `invitado_menu_${index}`;
+    menuSelect.required = true;
+
+    [
+      { value: '', label: 'Selecciona uno' },
+      { value: 'Carne', label: 'Carne' },
+      { value: 'Pescado', label: 'Pescado' },
+    ].forEach(({ value, label }) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      menuSelect.appendChild(option);
     });
+
+    menuSelect.value = attendee.menu || '';
+    menuField.append(menuLabel, menuSelect);
+    row.append(nameField, menuField);
+    return row;
   }
 
-  // Actualizar menús y resumen sin mostrar "Restan"
-  function updateMenuOptions() {
-    if (!guestsSelect || !menuTotal) return;
-
-    const totalGuests = getTotalGuests();
-    const existingTotal = menuState.meat + menuState.fish;
-
-    // Si se reducen los comensales, ajustar menús
-    if (existingTotal > totalGuests) {
-      const overflow = existingTotal - totalGuests;
-
-      if (menuState.fish >= overflow) {
-        menuState.fish -= overflow;
-      } else {
-        menuState.meat -= overflow - menuState.fish;
-        menuState.fish = 0;
-      }
+  function syncContactNameToFirstAttendee() {
+    const firstAttendeeName = attendeeList.querySelector('.attendee-row input');
+    if (firstAttendeeName?.readOnly) {
+      firstAttendeeName.value = contactNameInput.value.trim();
     }
+  }
 
-    if (meatCount) meatCount.textContent = String(menuState.meat);
-    if (fishCount) fishCount.textContent = String(menuState.fish);
-    if (meatInput) meatInput.value = String(menuState.meat);
-    if (fishInput) fishInput.value = String(menuState.fish);
+  function updateMenuTotal() {
+    if (!attendeeList || !menuTotal) return;
+
+    const menus = Array.from(attendeeList.querySelectorAll('select'))
+      .map((select) => select.value);
+    const meatMenus = menus.filter((menu) => menu === 'Carne').length;
+    const fishMenus = menus.filter((menu) => menu === 'Pescado').length;
+    const pendingMenus = menus.length - meatMenus - fishMenus;
 
     menuTotal.textContent =
-      `Total de comensales: ${totalGuests} · Carnes: ${menuState.meat} · Pescados: ${menuState.fish}`;
-
-    updateMenuButtonsState();
+      `Comensales: ${menus.length} · Carne: ${meatMenus} · Pescado: ${fishMenus}` +
+      (pendingMenus ? ` · Menús pendientes: ${pendingMenus}` : '');
   }
 
-  // Detectar cambios en número de acompañantes
+  function updateAttendeeList() {
+    if (!attendeeList) return;
+
+    const attendees = Array.from(attendeeList.querySelectorAll('.attendee-row'))
+      .map((row) => ({
+        nombre: row.querySelector('input').value,
+        menu: row.querySelector('select').value,
+      }));
+
+    const totalGuests = getTotalGuests();
+    attendeeList.replaceChildren();
+
+    for (let index = 0; index < totalGuests; index++) {
+      attendeeList.appendChild(
+        createAttendeeRow(index + 1, attendees[index] || {})
+      );
+    }
+
+    updateMenuTotal();
+  }
+
+  function updateAttendanceVisibility() {
+    const attending = rsvpForm.querySelector('input[name="asiste"]:checked')?.value === 'sí';
+    attendanceDetails.hidden = !attending;
+
+    if (attending) updateAttendeeList();
+  }
+
+  rsvpForm.querySelectorAll('input[name="asiste"]').forEach((radio) => {
+    radio.addEventListener('change', updateAttendanceVisibility);
+  });
+
+  contactNameInput.addEventListener('input', syncContactNameToFirstAttendee);
+
   if (guestsSelect) {
     guestsSelect.addEventListener('change', () => {
       updateGuestCustomVisibility();
-      updateMenuOptions();
+      updateAttendeeList();
     });
   }
 
-  // Detectar cambios en número personalizado
   if (guestsCustomField) {
-    guestsCustomField.addEventListener('input', updateMenuOptions);
+    guestsCustomField.addEventListener('input', () => {
+      const total = Number(guestsCustomField.value);
+      if (Number.isInteger(total) && total >= 6) updateAttendeeList();
+    });
+  }
+
+  if (attendeeList) {
+    attendeeList.addEventListener('change', updateMenuTotal);
   }
 
   updateGuestCustomVisibility();
-
-  // Contadores de carne y pescado
-  document.querySelectorAll('.menu-stepper-btn').forEach((button) => {
-    button.addEventListener('click', () => {
-      const parentType = button.closest('.menu-stepper')?.dataset.menuType;
-      if (!parentType) return;
-
-      const isIncrease = button.dataset.action === 'increase';
-      const totalGuests = getTotalGuests();
-      const currentValue = menuState[parentType];
-
-      if (isIncrease) {
-        if (menuState.meat + menuState.fish >= totalGuests) return;
-        menuState[parentType] += 1;
-      } else {
-        if (currentValue <= 0) return;
-        menuState[parentType] -= 1;
-      }
-
-      if (meatCount) meatCount.textContent = String(menuState.meat);
-      if (fishCount) fishCount.textContent = String(menuState.fish);
-      if (meatInput) meatInput.value = String(menuState.meat);
-      if (fishInput) fishInput.value = String(menuState.fish);
-
-      updateMenuOptions();
-    });
-  });
-
-  updateMenuOptions();
+  updateAttendanceVisibility();
 
   // ─── Envío de confirmación de asistencia ───
   if (rsvpForm) {
@@ -501,26 +530,29 @@ async function submitToSheet(endpoint, payload) {
       e.preventDefault();
 
       const fd = new FormData(rsvpForm);
-
-      const totalGuests = getTotalGuests();
-      const meatMenus = Number(fd.get('menu_carne') || 0);
-      const fishMenus = Number(fd.get('menu_pescado') || 0);
       const selectedGuests = Number(fd.get('acompanantes') || 0);
       const customGuestCount = Number(fd.get('acompanantes_custom') || 0);
-
-      const companionCount = selectedGuests === 5
-        ? getTotalGuests() - 1
-        : selectedGuests;
+      const attending = fd.get('asiste') === 'sí';
+      const attendees = attending
+        ? Array.from(attendeeList.querySelectorAll('.attendee-row')).map((row) => ({
+            nombre: row.querySelector('input').value.trim(),
+            menu: row.querySelector('select').value,
+          }))
+        : [];
+      const meatMenus = attendees.filter((attendee) => attendee.menu === 'Carne').length;
+      const fishMenus = attendees.filter((attendee) => attendee.menu === 'Pescado').length;
+      const totalGuests = attendees.length;
 
       const payload = {
 
         submission_id: rsvpForm.dataset.pendingSubmissionId || (rsvpForm.dataset.pendingSubmissionId = crypto.randomUUID()),
         nombre: fd.get('nombre')?.trim() || 'Anónimo',
         asiste: fd.get('asiste') || 'Sin respuesta',
-        acompanantes: String(companionCount),
+        acompanantes: String(attending ? Math.max(0, totalGuests - 1) : 0),
         total_comensales: String(totalGuests),
         menu_carne: String(meatMenus),
         menu_pescado: String(fishMenus),
+        invitados: JSON.stringify(attendees),
         alergias: fd.get('alergias')?.trim() || 'Ninguna',
         info_extra: fd.get('info_extra')?.trim() || '',
         canciones: songsTextarea ? songsTextarea.value.trim() : '',
@@ -537,9 +569,17 @@ async function submitToSheet(endpoint, payload) {
         return;
       }
 
-      // Validar comensales personalizados
+      if (!fd.get('nombre')?.trim()) {
+        showStatus(
+          rsvpStatus,
+          'Por favor, indica el nombre de quien responde.',
+          'error'
+        );
+        return;
+      }
+
       if (
-        fd.get('asiste') === 'sí' &&
+        attending &&
         selectedGuests === 5 &&
         (!Number.isInteger(customGuestCount) || customGuestCount < 6)
       ) {
@@ -551,14 +591,14 @@ async function submitToSheet(endpoint, payload) {
         return;
       }
 
-      // Exigir un menú por comensal
       if (
-        fd.get('asiste') === 'sí' &&
-        meatMenus + fishMenus !== totalGuests
+        attending &&
+        (attendees.some((attendee) => !attendee.nombre) ||
+          attendees.some((attendee) => !['Carne', 'Pescado'].includes(attendee.menu)))
       ) {
         showStatus(
           rsvpStatus,
-          'Debes indicar un menú para cada comensal.',
+          'Indica el nombre y el menú de cada asistente.',
           'error'
         );
         return;
@@ -580,11 +620,10 @@ async function submitToSheet(endpoint, payload) {
 
         if (songsTextarea) songsTextarea.value = '';
 
-        menuState.meat = 0;
-        menuState.fish = 0;
-
         updateGuestCustomVisibility();
-        updateMenuOptions();
+        attendeeList.replaceChildren();
+        updateAttendanceVisibility();
+        updateMenuTotal();
 
       } catch (err) {
         console.error('Error al enviar:', err);

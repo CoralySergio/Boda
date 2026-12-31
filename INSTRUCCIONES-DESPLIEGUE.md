@@ -19,11 +19,7 @@ Todo lo que necesitas para tener la invitación online **sin pagar nada**.
 
 1. Ve a [Google Sheets](https://sheets.google.com) e inicia sesión con tu cuenta de Google.
 2. Crea una hoja nueva: **"Boda Coral & Sergio"**.
-3. En la **fila 1**, escribe estos encabezados (uno por columna):
-
-   | A | B | C | D | E | F | G | H |
-   |---|---|---|---|---|---|---|---|
-   | Timestamp | Nombre | Asiste | Acompañantes | Alergias | Info Extra | Canciones | ID de envío |
+3. No hace falta crear las pestañas ni escribir encabezados manualmente: el script las prepara.
 
 ### 1.2 Crear el script que recibe los datos
 
@@ -32,10 +28,18 @@ Todo lo que necesitas para tener la invitación online **sin pagar nada**.
 3. Abre el archivo `google-apps-script.gs` de este proyecto y **copia todo su contenido**.
 4. Pégalo en el editor de Apps Script.
 5. Haz clic en el icono de **guardar** (💾) o `Ctrl + S`.
+6. En el selector de funciones, elige `setupSpreadsheet` y pulsa **Ejecutar**. Autoriza el acceso si Google lo solicita.
+
+Se crearán dos pestañas:
+
+- **Respuestas**: una fila por invitado, con su nombre y menú (Carne o Pescado). La información general del envío se repite en las filas del mismo grupo.
+- **Resumen**: totales automáticos de asistentes, menús de carne, menús de pescado y personas que no asistirán.
+
+Una respuesta negativa genera una fila con los datos de contacto y sin invitado ni menú. Si ya existe una pestaña llamada `Respuestas` con otros encabezados, crea una pestaña vacía con ese nombre antes de ejecutar la configuración.
 
 ### 1.3 Desplegar como aplicación web
 
-1. Haz clic en **Implementar → Nueva implementación**.
+1. Haz clic en **Implementar → Nueva implementación** (o actualiza la implementación existente con una versión nueva).
 2. Haz clic en el engranaje ⚙️ y selecciona **Aplicación web**.
 3. Configura:
    - **Descripción**: "RSVP Boda"
@@ -57,7 +61,7 @@ Todo lo que necesitas para tener la invitación online **sin pagar nada**.
    ```
 3. Guarda el archivo.
 
-**¡Listo!** Ahora cada vez que un invitado rellene el formulario y pulse "Enviar todo", los datos aparecerán como una fila nueva en tu hoja de Google Sheets.
+**¡Listo!** El formulario crea campos para cada asistente según el número indicado. Al enviarlo, cada invitado queda en su propia fila y el resumen se actualiza automáticamente.
 
 ---
 
